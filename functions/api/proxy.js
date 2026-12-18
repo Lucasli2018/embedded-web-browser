@@ -27,8 +27,10 @@ function escapeAttr(s) {
     .replace(/>/g, '&gt;');
 }
 
+const ALLOWED_METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
+
 export async function onRequest({ request }) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
+  if (!ALLOWED_METHODS.includes(request.method)) {
     return json({ error: 'method not allowed' }, 405);
   }
 
@@ -58,10 +60,15 @@ export async function onRequest({ request }) {
     if (v) upstreamHeaders.set(k, v);
   });
 
+  // GET/HEAD must not carry a body; other methods forward the original payload.
+  const hasBody = !['GET', 'HEAD'].includes(request.method);
+  const forwardedBody = hasBody ? await request.arrayBuffer() : undefined;
+
   try {
     const upstream = await fetch(target.href, {
       method: request.method,
       headers: upstreamHeaders,
+      body: forwardedBody,
       redirect: 'follow',
     });
 

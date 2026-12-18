@@ -12,9 +12,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', async (event) => {
   const request = event.request;
-  if (request.method !== 'GET' && request.method !== 'HEAD') return;
+  const methods = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
+  if (!methods.includes(request.method)) return;
 
   let url;
   try {
@@ -35,13 +36,12 @@ self.addEventListener('fetch', (event) => {
     if (value) headers.set(key, value);
   });
 
+  const init = { method: request.method, headers, redirect: 'follow' };
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    init.body = await request.clone().arrayBuffer();
+  }
+
   event.respondWith(
-    fetch(
-      new Request(proxyUrl.toString(), {
-        method: request.method,
-        headers,
-        redirect: 'follow',
-      })
-    ).catch(() => new Response('', { status: 502 }))
+    fetch(new Request(proxyUrl.toString(), init)).catch(() => new Response('', { status: 502 }))
   );
 });

@@ -49,6 +49,12 @@
       </form>
 
       <div class="tool-group">
+        <button class="icon-btn" id="btn-find" title="页内查找 (Ctrl+F)" aria-label="页内查找">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-history" title="浏览历史" aria-label="浏览历史">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
         <button class="icon-btn" id="btn-open-external" title="在新窗口打开原站" aria-label="新窗口打开">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         </button>
@@ -94,7 +100,28 @@
           <button id="btn-error-back" class="primary-btn">返回主页</button>
         </div>
       </section>
+
+      <div class="findbar" id="findbar" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="find-input" type="text" placeholder="在页面中查找" spellcheck="false">
+        <span class="find-count" id="find-count"></span>
+        <button id="find-prev" title="上一个" aria-label="上一个">&#8593;</button>
+        <button id="find-next" title="下一个" aria-label="下一个">&#8595;</button>
+        <button id="find-close" title="关闭 (Esc)" aria-label="关闭查找">&#215;</button>
+      </div>
+
+      <aside class="side-panel" id="history-panel" hidden>
+        <div class="panel-head">
+          <h3>浏览历史</h3>
+          <button id="history-close" class="icon-btn ghost" title="关闭" aria-label="关闭历史">&#215;</button>
+        </div>
+        <div class="panel-body" id="history-list"></div>
+        <div class="panel-foot">当前标签页的访问记录</div>
+      </aside>
+      <div class="panel-mask" id="panel-mask" hidden></div>
     </main>
+
+    <div class="toast" id="toast" hidden></div>
 
     <footer class="statusbar">
       <span class="status-left"><i class="dot" id="status-dot"></i><span id="status-text">就绪</span></span>

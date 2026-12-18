@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { onRequest } from '../functions/api/proxy.js';
 
-async function call(url, method = 'GET') {
+async function call(url, method = 'GET', body) {
   const req = new Request(
     'http://localhost:8788/api/proxy?url=' + encodeURIComponent(url),
-    { method }
+    { method, body }
   );
   return onRequest({ request: req });
 }
@@ -22,8 +23,29 @@ res = await call('http://localhost:8788/api/proxy?url=x');
 assert.equal(res.status, 400, 'self proxy should be rejected');
 
 // Method guard
-res = await call('https://example.com', 'POST');
-assert.equal(res.status, 405, 'POST should be 405');
+res = await call('https://example.com', 'OPTIONS');
+assert.equal(res.status, 405, 'OPTIONS should be 405');
+
+// POST body forwarding against a local echo server
+const echo = http.createServer((req, res) => {
+  let data = '';
+  req.on('data', (chunk) => { data += chunk; });
+  req.on('end', () => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ method: req.method, body: data }));
+  });
+});
+await new Promise((done) => echo.listen(0, '127.0.0.1', done));
+const echoPort = echo.address().port;
+try {
+  res = await call(`http://127.0.0.1:${echoPort}/echo`, 'POST', 'hello=world');
+  assert.equal(res.status, 200, 'POST echo should be 200');
+  const payload = await res.json();
+  assert.equal(payload.method, 'POST', 'method preserved');
+  assert.equal(payload.body, 'hello=world', 'body preserved');
+} finally {
+  echo.close();
+}
 
 // Real site (requires network)
 res = await call('https://example.com');
