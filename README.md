@@ -34,7 +34,9 @@
 
 仓库已包含 `wrangler.toml`（指定 output 目录）与 `_headers`（基础安全响应头）。无需构建步骤，纯静态文件 + Pages Functions。
 
-> `wrangler.toml` 也可用 `npx wrangler pages deploy .` 直接部署。
+> 用「发布小工具 Publish Kit」部署时，**输出目录留空即可**（不要填 `dist` / `build`）。`wrangler.toml` 已声明 `pages_build_output_dir = "."`，发布工具会据此校正。项目带 `functions/`，发布工具会自动改走 wrangler（优先项目本地安装，其次全局命令，最后 `npx -y wrangler` 回退）。
+
+> 也可手动部署：`npx wrangler pages deploy . --project-name=embedded-web-browser`。
 
 ## 本地开发
 
