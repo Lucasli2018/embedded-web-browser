@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,60 +9,97 @@
 </head>
 <body>
   <div class="browser">
+    <div class="tabbar">
+      <div class="tabs" id="tabs"></div>
+      <button class="tab-add" id="btn-new-tab" title="新标签页 (Ctrl+T)" aria-label="新标签页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <div class="tabbar-spacer"></div>
+      <div class="window-actions">
+        <button class="icon-btn ghost" id="btn-theme" title="切换深浅主题" aria-label="切换主题"></button>
+        <button class="icon-btn ghost" id="btn-fullscreen" title="全屏" aria-label="全屏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+    </div>
+
     <header class="toolbar">
       <div class="nav-group">
-        <button id="btn-back" class="icon-btn" title="后退 (Alt+←)" disabled>&#8592;</button>
-        <button id="btn-forward" class="icon-btn" title="前进 (Alt+→)" disabled>&#8594;</button>
-        <button id="btn-reload" class="icon-btn" title="刷新 (F5)">&#8635;</button>
-        <button id="btn-home" class="icon-btn" title="主页">&#8962;</button>
+        <button class="icon-btn" id="btn-back" title="后退 (Alt+←)" aria-label="后退" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-forward" title="前进 (Alt+→)" aria-label="前进" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-reload" title="刷新 (F5)" aria-label="刷新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-home" title="主页" aria-label="主页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
       </div>
 
       <form id="addr-form" class="addr-form" autocomplete="off">
-        <span id="lock-icon" class="lock" title="安全连接">&#128274;</span>
-        <input id="addr" type="text" spellcheck="false"
-               placeholder="输入网址，如 https://example.com"
-               aria-label="地址栏">
-        <button type="submit" class="go-btn">前往</button>
+        <span class="addr-icon" id="site-icon" title="连接状态"></span>
+        <input id="addr" type="text" spellcheck="false" placeholder="搜索关键词或输入网址" aria-label="地址栏">
+        <button type="button" class="addr-action" id="btn-bookmark" title="收藏当前页" aria-label="收藏"></button>
+        <button type="submit" class="go-btn" title="前往" aria-label="前往">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
       </form>
 
       <div class="tool-group">
-        <button id="btn-newtab" class="text-btn" title="新窗口打开原站">&#8599; 原站</button>
+        <button class="icon-btn" id="btn-open-external" title="在新窗口打开原站" aria-label="新窗口打开">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </button>
       </div>
     </header>
 
-    <div id="progress" class="progress"><span></span></div>
+    <div class="bookmarkbar" id="bookmarkbar">
+      <span class="bm-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        书签
+      </span>
+      <div class="bm-list" id="bm-list"></div>
+      <button class="bm-add" id="btn-add-bm" title="收藏当前页">+</button>
+    </div>
 
-    <div class="viewport">
-      <iframe id="frame" title="网页内容"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"></iframe>
+    <div class="progress" id="progress"><span></span></div>
 
+    <main class="viewport" id="viewport">
       <section id="welcome" class="welcome">
-        <div class="welcome-card">
-          <div class="logo">&#127760;</div>
-          <h1>内嵌浏览器</h1>
-          <p class="sub">在地址栏输入网址，即可在此页面内查看内容。</p>
-          <div class="quick-row">
-            <button class="quick" data-url="https://example.com">example.com</button>
-            <button class="quick" data-url="https://www.wikipedia.org">Wikipedia</button>
-            <button class="quick" data-url="https://www.baidu.com">百度</button>
-            <button class="quick" data-url="https://news.ycombinator.com">Hacker News</button>
+        <div class="welcome-inner">
+          <div class="brand">
+            <div class="brand-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h1>内嵌浏览器</h1>
+            <p>输入网址或关键词，即刻在当前页面查看内容</p>
           </div>
-          <p class="tip">提示：部分站点会限制被嵌入或需要登录，属于目标站点自身策略。</p>
+          <div class="quick-grid" id="quick-grid"></div>
+          <div class="tip-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            关键词默认用 Bing 搜索 · 部分站点限制嵌入属其自身策略
+          </div>
         </div>
       </section>
 
       <section id="error-page" class="error-page" hidden>
         <div class="error-card">
+          <div class="error-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
           <h2>无法打开该网址</h2>
           <p id="error-msg"></p>
-          <button id="btn-error-back" class="primary-btn">返回</button>
+          <button id="btn-error-back" class="primary-btn">返回主页</button>
         </div>
       </section>
-    </div>
+    </main>
 
     <footer class="statusbar">
-      <span id="status-text">就绪</span>
+      <span class="status-left"><i class="dot" id="status-dot"></i><span id="status-text">就绪</span></span>
       <span id="status-url"></span>
+      <span class="status-hint">Ctrl+L 地址栏 · Ctrl+T 新标签</span>
     </footer>
   </div>
 

@@ -1,14 +1,23 @@
 # 内嵌网页浏览器（Cloudflare Pages）
 
-一个部署在 Cloudflare Pages 上的网页浏览器：输入网址，在当前页面内查看目标网站内容。
+部署在 Cloudflare Pages 上的网页浏览器：输入网址或关键词，在当前页面内查看内容。
+
+## 功能
+
+- 多标签页：每个标签独立 iframe 与浏览历史，可新增 / 关闭 / 切换
+- 地址栏：输入网址直接访问；输入关键词自动用 Bing 搜索
+- 书签栏：一键收藏当前页，右键移除，本地持久化
+- 深浅主题切换、全屏模式
+- 前进 / 后退 / 刷新 / 主页，加载进度与状态指示
+- 快捷键：`Ctrl+L` 地址栏、`Ctrl+T` 新标签、`Ctrl+W` 关标签、`F5` 刷新、`Alt+←/→` 前进后退
 
 ## 原理
 
 纯前端无法直接加载任意网站（CORS + `X-Frame-Options` + CSP 限制）。本方案分三层：
 
-1. `functions/api/proxy.js` — Cloudflare Pages Function 作为服务端代理，抓取目标网页，剥离 `X-Frame-Options` / CSP，注入 `<base>` 标签与防跳出脚本。
+1. `functions/api/proxy.js` — Cloudflare Pages Function 服务端代理，抓取目标网页，剥离 `X-Frame-Options` / CSP，注入 `<base>` 标签与防跳出脚本。
 2. `sw.js` — Service Worker 拦截内嵌页面发出的所有子资源请求（图片、脚本、样式、接口），统一改写到代理，解决相对路径与跨域问题。
-3. `index.html` / `app.js` — 浏览器外壳：地址栏、前进/后退/刷新、历史记录、加载状态。
+3. `index.html` / `styles.css` / `app.js` — 浏览器外壳：标签管理、地址栏、书签、主题、导航逻辑。
 
 ## 部署
 
@@ -46,14 +55,17 @@ Service Worker 需要 localhost 或 HTTPS 才能生效。首次打开会自动�
 
 - 目标站点自身的登录态、验证码、反爬策略无法绕过。
 - WebSocket 连接不受 Service Worker 拦截，实时类站点可能不完整。
+- 书签与主题存在浏览器 localStorage，不跨设备同步。
 - 这是一个**开放代理**：任何人都可通过你的 Pages 域名代理请求。生产环境建议加 Cloudflare Access 或速率限制，避免被滥用。
 
 ## 文件
 
 | 文件 | 作用 |
 | --- | --- |
-| `index.html` | 浏览器 UI |
-| `styles.css` | 样式 |
-| `app.js` | 地址栏 / 历史 / 导航逻辑 |
+| `index.html` | 浏览器 UI 结构 |
+| `styles.css` | 现代浅色 / 深色主题样式 |
+| `app.js` | 多标签 / 搜索 / 书签 / 主题 / 导航逻辑 |
 | `sw.js` | 子资源请求重写 |
 | `functions/api/proxy.js` | 边缘代理函数 |
+| `test/dev-server.mjs` | 零依赖本地预览服务器 |
+| `test/proxy.test.mjs` | 代理函数单测 |
