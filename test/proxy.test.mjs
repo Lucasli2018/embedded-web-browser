@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { onRequest } from '../functions/api/proxy.js';
 
-async function call(url, method = 'GET', body) {
+async function call(url, method = 'GET', body, headers = {}) {
   const req = new Request(
     'http://localhost:8788/api/proxy?url=' + encodeURIComponent(url),
-    { method, body }
+    { method, body, headers }
   );
   return onRequest({ request: req });
 }
@@ -46,6 +46,11 @@ try {
 } finally {
   echo.close();
 }
+
+// Document requests get a friendly HTML error page instead of raw JSON
+res = await call('', 'GET', undefined, { Accept: 'text/html' });
+assert.equal(res.status, 400);
+assert.match(await res.text(), /无法加载该网页/, 'HTML error page rendered');
 
 // Anti-bot page gets replaced with an actionable notice
 const blocked = http.createServer((req, res) => {

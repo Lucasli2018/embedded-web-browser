@@ -21,7 +21,7 @@ const CLIENT_HINTS = {
 // Some sites (notably Google) return an anti-bot page to edge/datacenter IPs.
 // Replace it with an actionable explanation instead of a confusing error page.
 const BLOCK_PAGE_PATTERN =
-  /\/sorry\/|unusual traffic|automated queries|异常问题|异常流量|自动查询|此网页用于验证/i;
+  /\/sorry\/|unusual traffic|automated queries|异常问题|异常流量|自动查询|此网页用于验证|百度安全验证|拖动滑块匹配曲线/i;
 const BLOCK_PAGE_NOTICE = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>目标站点限制了本次访问</title>
@@ -51,6 +51,38 @@ function json(data, status = 200) {
   });
 }
 
+function htmlErrorPage(error, detail) {
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>无法加载网页</title>
+<style>
+ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fa;color:#1b2434;font:14px/1.7 -apple-system,"Microsoft YaHei",sans-serif}
+ .card{max-width:520px;padding:36px 40px;border:1px solid #e2e7f0;border-radius:18px;background:#fff;box-shadow:0 12px 40px rgba(20,30,60,.08);text-align:center}
+ .icon{width:52px;height:52px;margin:0 auto 16px;border-radius:16px;background:#fff1f2;color:#e5484d;display:grid;place-items:center;font-size:26px;font-weight:700}
+ h1{margin:0 0 10px;font-size:20px}
+ p{margin:8px 0;color:#5a6779;word-break:break-all}
+ small{color:#93a0b3}
+</style></head><body><div class="card">
+ <div class="icon">!</div>
+ <h1>无法加载该网页</h1>
+ <p>${escapeAttr(error || '目标站点暂时不可用')}</p>
+ ${detail ? `<small>${escapeAttr(detail)}</small>` : ''}
+ <p>建议稍后重试，或直接在地址栏输入关键词用 Bing 搜索。</p>
+</div></body></html>`;
+}
+
+function fail(data, status, wantsHtml) {
+  if (!wantsHtml) return json(data, status);
+  return new Response(htmlErrorPage(data.error, data.detail), {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 function escapeAttr(s) {
   return String(s)
     .replace(/&/g, '&amp;')
@@ -62,26 +94,27 @@ function escapeAttr(s) {
 const ALLOWED_METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
 export async function onRequest({ request }) {
+  const wantsHtml = /text\/html/i.test(request.headers.get('accept') || '');
   if (!ALLOWED_METHODS.includes(request.method)) {
-    return json({ error: 'method not allowed' }, 405);
+    return fail({ error: 'method not allowed' }, 405, wantsHtml);
   }
 
   const incoming = new URL(request.url);
   const raw = incoming.searchParams.get('url');
-  if (!raw) return json({ error: 'missing url parameter' }, 400);
+  if (!raw) return fail({ error: 'missing url parameter' }, 400, wantsHtml);
 
   let target;
   try {
     target = new URL(raw);
   } catch {
-    return json({ error: 'invalid url' }, 400);
+    return fail({ error: 'invalid url' }, 400, wantsHtml);
   }
   if (target.protocol !== 'http:' && target.protocol !== 'https:') {
-    return json({ error: 'unsupported protocol' }, 400);
+    return fail({ error: 'unsupported protocol' }, 400, wantsHtml);
   }
   // Block proxying ourselves to avoid infinite recursion.
   if (target.host === incoming.host) {
-    return json({ error: 'self proxy not allowed' }, 400);
+    return fail({ error: 'self proxy not allowed' }, 400, wantsHtml);
   }
 
   const upstreamHeaders = new Headers();
@@ -166,9 +199,10 @@ export async function onRequest({ request }) {
 
     return new Response(body, { status: upstream.status, headers: outHeaders });
   } catch (err) {
-    return json(
+    return fail(
       { error: 'fetch failed', detail: String((err && err.message) || err) },
-      502
+      502,
+      wantsHtml
     );
   }
 }
