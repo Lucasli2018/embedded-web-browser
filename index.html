@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>内嵌浏览器 · Web Browser</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="browser">
+    <header class="toolbar">
+      <div class="nav-group">
+        <button id="btn-back" class="icon-btn" title="后退 (Alt+←)" disabled>&#8592;</button>
+        <button id="btn-forward" class="icon-btn" title="前进 (Alt+→)" disabled>&#8594;</button>
+        <button id="btn-reload" class="icon-btn" title="刷新 (F5)">&#8635;</button>
+        <button id="btn-home" class="icon-btn" title="主页">&#8962;</button>
+      </div>
+
+      <form id="addr-form" class="addr-form" autocomplete="off">
+        <span id="lock-icon" class="lock" title="安全连接">&#128274;</span>
+        <input id="addr" type="text" spellcheck="false"
+               placeholder="输入网址，如 https://example.com"
+               aria-label="地址栏">
+        <button type="submit" class="go-btn">前往</button>
+      </form>
+
+      <div class="tool-group">
+        <button id="btn-newtab" class="text-btn" title="新窗口打开原站">&#8599; 原站</button>
+      </div>
+    </header>
+
+    <div id="progress" class="progress"><span></span></div>
+
+    <div class="viewport">
+      <iframe id="frame" title="网页内容"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"></iframe>
+
+      <section id="welcome" class="welcome">
+        <div class="welcome-card">
+          <div class="logo">&#127760;</div>
+          <h1>内嵌浏览器</h1>
+          <p class="sub">在地址栏输入网址，即可在此页面内查看内容。</p>
+          <div class="quick-row">
+            <button class="quick" data-url="https://example.com">example.com</button>
+            <button class="quick" data-url="https://www.wikipedia.org">Wikipedia</button>
+            <button class="quick" data-url="https://www.baidu.com">百度</button>
+            <button class="quick" data-url="https://news.ycombinator.com">Hacker News</button>
+          </div>
+          <p class="tip">提示：部分站点会限制被嵌入或需要登录，属于目标站点自身策略。</p>
+        </div>
+      </section>
+
+      <section id="error-page" class="error-page" hidden>
+        <div class="error-card">
+          <h2>无法打开该网址</h2>
+          <p id="error-msg"></p>
+          <button id="btn-error-back" class="primary-btn">返回</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <span id="status-text">就绪</span>
+      <span id="status-url"></span>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

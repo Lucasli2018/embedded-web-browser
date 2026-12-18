@@ -1,0 +1,11 @@
+{
+  "name": "embedded-web-browser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Pages based embedded web browser with edge proxy",
+  "scripts": {
+    "dev": "wrangler pages dev . --compatibility-date=2024-01-01",
+    "test": "node test/proxy.test.mjs"
+  }
+}

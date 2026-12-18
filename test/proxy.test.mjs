@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { onRequest } from '../functions/api/proxy.js';
+
+async function call(url, method = 'GET') {
+  const req = new Request(
+    'http://localhost:8788/api/proxy?url=' + encodeURIComponent(url),
+    { method }
+  );
+  return onRequest({ request: req });
+}
+
+// Missing url parameter
+let res = await call('');
+assert.equal(res.status, 400, 'missing url should be 400');
+
+// Unsupported protocol
+res = await call('javascript:alert(1)');
+assert.equal(res.status, 400, 'javascript: should be rejected');
+
+// Self-proxy guard
+res = await call('http://localhost:8788/api/proxy?url=x');
+assert.equal(res.status, 400, 'self proxy should be rejected');
+
+// Method guard
+res = await call('https://example.com', 'POST');
+assert.equal(res.status, 405, 'POST should be 405');
+
+// Real site (requires network)
+res = await call('https://example.com');
+assert.equal(res.status, 200, 'example.com should be 200');
+const html = await res.text();
+assert.match(html, /<base href="https:\/\/example\.com\/?"/, 'base tag injected');
+assert.match(html, /Object\.defineProperty/, 'frame-busting shield injected');
+assert.ok(!/x-frame-options/i.test(JSON.stringify([...res.headers])), 'X-Frame-Options stripped');
+
+console.log('proxy tests: ALL PASS');
