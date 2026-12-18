@@ -60,7 +60,8 @@ Service Worker 需要 localhost 或 HTTPS 才能生效。首次打开会自动�
 
 ## 限制
 
-- 目标站点自身的登录态、验证码、反爬策略无法绕过。
+- 目标站点自身的登录态、验证码、反爬策略无法绕过。Google 等站点对 Cloudflare 边缘 IP 有风控，命中时工具会显示友好提示并推荐 Bing 搜索（这类 IP 级限制无法从代理侧绕过）。
+- 代理已补齐现代 Chrome 的 User-Agent 与 Client Hints，尽量降低被判定为机器人的概率。
 - WebSocket 连接不受 Service Worker 拦截，实时类站点可能不完整。
 - 书签与主题存在浏览器 localStorage，不跨设备同步。
 - 这是一个**开放代理**：任何人都可通过你的 Pages 域名代理请求。生产环境建议加 Cloudflare Access 或速率限制，避免被滥用。

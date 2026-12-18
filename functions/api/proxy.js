@@ -2,12 +2,44 @@
 // Server-side fetch bypasses CORS and X-Frame-Options restrictions.
 
 const BROWSER_UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
 
 const FORWARD_HEADERS = [
   'accept', 'accept-language', 'content-type',
   'range', 'if-none-match', 'if-modified-since',
 ];
+
+// Client-hint headers cannot be set by the browser-side Service Worker,
+// so supply a consistent modern Chrome fingerprint at the edge.
+const CLIENT_HINTS = {
+  'sec-ch-ua': '"Chromium";v="143", "Not A(Brand";v="99", "Google Chrome";v="143"',
+  'sec-ch-ua-mobile': '?0',
+  'sec-ch-ua-platform': '"Windows"',
+  'upgrade-insecure-requests': '1',
+};
+
+// Some sites (notably Google) return an anti-bot page to edge/datacenter IPs.
+// Replace it with an actionable explanation instead of a confusing error page.
+const BLOCK_PAGE_PATTERN =
+  /\/sorry\/|unusual traffic|automated queries|异常问题|异常流量|自动查询|此网页用于验证/i;
+const BLOCK_PAGE_NOTICE = `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>目标站点限制了本次访问</title>
+<style>
+ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fa;color:#1b2434;font:14px/1.7 -apple-system,"Microsoft YaHei",sans-serif}
+ .card{max-width:520px;padding:38px 42px;border:1px solid #e2e7f0;border-radius:18px;background:#fff;box-shadow:0 12px 40px rgba(20,30,60,.08);text-align:center}
+ .icon{width:52px;height:52px;margin:0 auto 16px;border-radius:16px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-size:26px;font-weight:700}
+ h1{margin:0 0 10px;font-size:20px}
+ p{margin:8px 0;color:#5a6779}
+ a{display:inline-block;margin-top:18px;padding:10px 22px;border-radius:9px;background:#4f46e5;color:#fff;text-decoration:none}
+ a:hover{background:#4338ca}
+</style></head><body><div class="card">
+ <div class="icon">!</div>
+ <h1>目标站点拒绝了本次访问</h1>
+ <p>该站点对 Cloudflare 边缘节点的自动请求有风控限制，属于站点自身策略，与本工具无关。</p>
+ <p>建议：在地址栏直接输入关键词，工具会用 Bing 搜索，结果同样完整。</p>
+ <a href="https://www.bing.com">打开 Bing 搜索</a>
+</div></body></html>`;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -59,6 +91,7 @@ export async function onRequest({ request }) {
     const v = request.headers.get(k);
     if (v) upstreamHeaders.set(k, v);
   });
+  Object.entries(CLIENT_HINTS).forEach(([k, v]) => upstreamHeaders.set(k, v));
 
   // GET/HEAD must not carry a body; other methods forward the original payload.
   const hasBody = !['GET', 'HEAD'].includes(request.method);
@@ -99,6 +132,10 @@ export async function onRequest({ request }) {
     if (/text\/html|application\/xhtml\+xml/i.test(ct) && request.method !== 'HEAD') {
       let html = new TextDecoder('utf-8').decode(body);
       const finalHref = (upstream.url || target.href).split('#')[0];
+
+      if (BLOCK_PAGE_PATTERN.test(html) || /\/sorry\//i.test(finalHref)) {
+        html = BLOCK_PAGE_NOTICE;
+      }
 
       // Replace any existing base tag so relative URLs resolve against the real site.
       html = html.replace(/<base\b[^>]*>/gi, '');
